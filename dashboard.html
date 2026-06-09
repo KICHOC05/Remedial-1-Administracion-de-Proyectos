@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise IoT Dashboard - Laboratorio Inteligente</title>
+    <style>
+        /* ============================================
+           VARIABLES DE DISEÑO EMPRESARIAL
+        ============================================ */
+        :root {
+            --primary-color: #0f5c8c;
+            --primary-dark: #0a3d5c;
+            --primary-light: #e8f4f8;
+            --secondary-color: #2c7da0;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --light-gray: #ecf0f1;
+            --white: #ffffff;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --shadow-sm: 0 2px 10px rgba(0,0,0,0.08);
+            --shadow-md: 0 5px 20px rgba(0,0,0,0.12);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9edf2 100%);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* ============================================
+           SIDEBAR EMPRESARIAL
+        ============================================ */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: var(--transition);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+        }
+
+        .logo-text {
+            background: linear-gradient(135deg, #fff 0%, #a8d8f0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .company-badge {
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 8px;
+            display: block;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 15px;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.25);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-section {
+            margin-top: 30px;
+            margin-bottom: 10px;
+            padding-left: 16px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.5);
+            font-weight: 600;
+        }
+
+        /* ============================================
+           MAIN CONTENT
+        ============================================ */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        /* Header Superior */
+        .top-header {
+            background: var(--white);
+            height: var(--header-height);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-badge {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-icon {
+            font-size: 22px;
+            color: var(--gray);
+            transition: var(--transition);
+        }
+
+        .notification-icon:hover {
+            color: var(--primary-color);
+        }
+
+        .badge-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 25px;
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background: var(--light-gray);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--gray);
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            padding: 30px;
+        }
+
+        /* Cards Estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: var(--gray);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            font-size: 28px;
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .stat-unit {
+            font-size: 14px;
+            color: var(--gray);
+            font-weight: normal;
+        }
+
+        .stat-trend {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        /* Estado Card Especial */
+        .status-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .status-card .stat-title,
+        .status-card .stat-unit {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .status-card .stat-value {
+            color: white;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        .status-badge.normal {
+            background: rgba(39, 174, 96, 0.3);
+            border: 2px solid var(--success);
+            color: white;
+        }
+
+        .status-badge.warning {
+            background: rgba(243, 156, 18, 0.3);
+            border: 2px solid var(--warning);
+            color: white;
+            animation: pulseWarning 1.5s infinite;
+        }
+
+        .status-badge.critical {
+            background: rgba(231, 76, 60, 0.3);
+            border: 2px solid var(--danger);
+            color: white;
+            animation: pulseCritical 1s infinite;
+        }
+
+        @keyframes pulseWarning {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; transform: scale(1.02); }
+        }
+
+        @keyframes pulseCritical {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.05); background: rgba(231, 76, 60, 0.5); }
+        }
+
+        /* Paneles de Información */
+        .info-panels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .range-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .range-label {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .range-values {
+            text-align: right;
+        }
+
+        .range-normal { color: var(--success); font-weight: 600; }
+        .range-warning { color: var(--warning); font-weight: 600; }
+        .range-critical { color: var(--danger); font-weight: 600; }
+
+        .progress-bar {
+            background: var(--light-gray);
+            border-radius: 10px;
+            height: 8px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .fill-normal { background: var(--success); }
+        .fill-warning { background: var(--warning); }
+        .fill-critical { background: var(--danger); }
+
+        /* Tabla Histórica */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .history-table th {
+            font-weight: 600;
+            color: var(--gray);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .history-table td {
+            font-size: 13px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-normal { background: #d5f4e6; color: var(--success); }
+        .badge-warning { background: #fff3e0; color: var(--warning); }
+        .badge-critical { background: #fee; color: var(--danger); }
+
+        /* Footer */
+        .dashboard-footer {
+            background: var(--white);
+            padding: 20px 30px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .refresh-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .refresh-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.02);
+        }
+
+        .refresh-btn:active {
+            transform: scale(0.98);
+        }
+
+        .last-update {
+            color: var(--gray);
+            font-size: 13px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .info-panels {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-container {
+                padding: 20px;
+            }
+        }
+
+        /* Scrollbar Personalizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--light-gray);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR EMPRESARIAL -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">🏭</span>
+                <span class="logo-text">IoT Solutions</span>
+            </div>
+            <span class="company-badge">Enterprise Suite v2.0</span>
+        </div>
+        
+        <div class="nav-section">Principal</div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="#" class="nav-link active">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <span class="nav-icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <span class="nav-icon">🔬</span>
+                    <span>Sensores</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="nav-section">Gestión</div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Configuración</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <span class="nav-icon">📋</span>
+                    <span>Reportes</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <span class="nav-icon">👥</span>
+                    <span>Equipo</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="nav-section">Soporte</div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <span class="nav-icon">❓</span>
+                    <span>Ayuda</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-title">
+                📊 Laboratorio Inteligente | Monitoreo Ambiental en Tiempo Real
+            </div>
+            <div class="header-actions">
+                <div class="notification-badge">
+                    <span class="notification-icon">🔔</span>
+                    <span class="badge-count">3</span>
+                </div>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <div class="user-name">Frontend Dev</div>
+                        <div class="user-role">Developer</div>
+                    </div>
+                    <div class="user-avatar">FD</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-container">
+            <!-- Cards Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Temperatura Actual</span>
+                        <span class="stat-icon">🌡️</span>
+                    </div>
+                    <div class="stat-value">
+                        <span id="tempValue">--</span><span class="stat-unit">°C</span>
+                    </div>
+                    <div class="stat-trend">
+                        <span>Rango óptimo: 18-30°C</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="tempProgress" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Humedad Actual</span>
+                        <span class="stat-icon">💧</span>
+                    </div>
+                    <div class="stat-value">
+                        <span id="humValue">--</span><span class="stat-unit">%</span>
+                    </div>
+                    <div class="stat-trend">
+                        <span>Rango óptimo: 40-70%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="humProgress" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="stat-card status-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Estado del Laboratorio</span>
+                        <span class="stat-icon">⚠️</span>
+                    </div>
+                    <div class="stat-value" id="statusText">--</div>
+                    <div id="statusBadge" class="status-badge normal">Cargando...</div>
+                </div>
+            </div>
+
+            <!-- Paneles de Información -->
+            <div class="info-panels">
+                <div class="panel">
+                    <div class="panel-title">
+                        <span>📐</span> Rangos de Referencia Corporativos
+                    </div>
+                    <div class="range-item">
+                        <span class="range-label">🌡️ Temperatura</span>
+                        <div class="range-values">
+                            <div>Normal: <span class="range-normal">18-30°C</span></div>
+                            <div>Advertencia: <span class="range-warning">15-18°C / 30-35°C</span></div>
+                            <div>Crítico: <span class="range-critical">&lt;15°C / &gt;35°C</span></div>
+                        </div>
+                    </div>
+                    <div class="range-item">
+                        <span class="range-label">💧 Humedad</span>
+                        <div class="range-values">
+                            <div>Normal: <span class="range-normal">40-70%</span></div>
+                            <div>Advertencia: <span class="range-warning">30-40% / 70-80%</span></div>
+                            <div>Crítico: <span class="range-critical">&lt;30% / &gt;80%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">
+                        <span>📋</span> Últimas Mediciones
+                    </div>
+                    <table class="history-table" id="historyTable">
+                        <thead>
+                            <tr><th>Hora</th><th>Temperatura</th><th>Humedad</th><th>Estado</th></tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            <tr><td colspan="4">Cargando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="dashboard-footer">
+                <div class="last-update">
+                    🕐 Última actualización: <span id="timestamp">--:--:--</span>
+                </div>
+                <button class="refresh-btn" id="refreshBtn">
+                    🔄 Actualizar Datos
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ============================================
+        // DASHBOARD EMPRESARIAL - FRONTEND DEVELOPER
+        // Versión: 2.0 Enterprise
+        // ============================================
+
+        let historial = [];
+        let intervaloActualizacion = null;
+
+        // Determinar estado según rangos corporativos
+        function determinarEstado(temp, humedad) {
+            if (temp > 35 || temp < 15 || humedad > 80 || humedad < 30) return 'Crítico';
+            if (temp > 30 || temp < 18 || humedad > 70 || humedad < 40) return 'Advertencia';
+            return 'Normal';
+        }
+
+        // Actualizar progres bars
+        function actualizarProgresos(temp, humedad) {
+            const tempProgress = document.getElementById('tempProgress');
+            const humProgress = document.getElementById('humProgress');
+            
+            // Temperatura: escala 0-50°C (rango extendido)
+            let tempPercent = Math.min(100, Math.max(0, (temp / 50) * 100));
+            tempProgress.style.width = tempPercent + '%';
+            
+            // Humedad: escala 0-100%
+            let humPercent = Math.min(100, Math.max(0, humedad));
+            humProgress.style.width = humPercent + '%';
+            
+            // Cambiar color según estado
+            const estado = determinarEstado(temp, humedad);
+            tempProgress.className = 'progress-fill';
+            humProgress.className = 'progress-fill';
+            
+            if (estado === 'Normal') {
+                tempProgress.classList.add('fill-normal');
+                humProgress.classList.add('fill-normal');
+            } else if (estado === 'Advertencia') {
+                tempProgress.classList.add('fill-warning');
+                humProgress.classList.add('fill-warning');
+            } else {
+                tempProgress.classList.add('fill-critical');
+                humProgress.classList.add('fill-critical');
+            }
+        }
+
+        // Actualizar dashboard completo
+        function actualizarDashboard(temp, humedad, fecha = null) {
+            const estado = determinarEstado(temp, humedad);
+            
+            // Actualizar valores
+            document.getElementById('tempValue').textContent = temp.toFixed(1);
+            document.getElementById('humValue').textContent = humedad.toFixed(1);
+            document.getElementById('statusText').textContent = estado;
+            
+            // Actualizar badge de estado
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.className = 'status-badge';
+            statusBadge.classList.add(estado.toLowerCase());
+            
+            let statusText = '';
+            if (estado === 'Normal') statusText = '✅ OPERACIÓN NORMAL';
+            else if (estado === 'Advertencia') statusText = '⚠️ ADVERTENCIA - Monitorizar';
+            else statusText = '🔴 CRÍTICO - Acción Requerida';
+            statusBadge.textContent = statusText;
+            
+            // Actualizar progress bars
+            actualizarProgresos(temp, humedad);
+            
+            // Actualizar timestamp
+            const now = fecha || new Date();
+            document.getElementById('timestamp').textContent = now.toLocaleTimeString('es-ES');
+            
+            // Guardar en historial
+            historial.unshift({
+                hora: now.toLocaleTimeString('es-ES'),
+                temp: temp.toFixed(1),
+                hum: humedad.toFixed(1),
+                estado: estado
+            });
+            
+            // Mantener solo últimos 10 registros
+            if (historial.length > 10) historial.pop();
+            
+            // Actualizar tabla
+            actualizarTablaHistorial();
+            
+            // Registrar en consola (auditoría)
+            console.log(`[Enterprise IoT] Datos actualizados - Temp: ${temp.toFixed(1)}°C | Hum: ${humedad.toFixed(1)}% | Estado: ${estado}`);
+        }
+        
+        // Actualizar tabla de historial
+        function actualizarTablaHistorial() {
+            const tbody = document.getElementById('historyBody');
+            if (!tbody) return;
+            
+            if (historial.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4">Sin datos históricos</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = historial.map(item => `
+                <tr>
+                    <td>${item.hora}</td>
+                    <td>${item.temp}°C</td>
+                    <td>${item.hum}%</td>
+                    <td><span class="badge badge-${item.estado.toLowerCase()}">${item.estado}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Simulación de API empresarial
+        async function obtenerDatosAmbientales() {
+            try {
+                let ultimaTemp = localStorage.getItem('empresa_ultimaTemp');
+                let ultimaHum = localStorage.getItem('empresa_ultimaHum');
+                
+                let tempBase = ultimaTemp ? parseFloat(ultimaTemp) : 23.5;
+                let humBase = ultimaHum ? parseFloat(ultimaHum) : 55.0;
+                
+                // Variación gradual realista
+                let cambioTemp = (Math.random() - 0.5) * 1.2;
+                let cambioHum = (Math.random() - 0.5) * 2.5;
+                
+                let nuevaTemp = tempBase + cambioTemp;
+                let nuevaHum = humBase + cambioHum;
+                
+                nuevaTemp = Math.min(42, Math.max(10, nuevaTemp));
+                nuevaHum = Math.min(95, Math.max(25, nuevaHum));
+                
+                localStorage.setItem('empresa_ultimaTemp', nuevaTemp);
+                localStorage.setItem('empresa_ultimaHum', nuevaHum);
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                return { temperatura: nuevaTemp, humedad: nuevaHum, timestamp: new Date() };
+                
+                /* ====================================================
+                   API REAL - Descomentar para producción:
+                   
+                   const response = await fetch('/api/iot/dashboard', {
+                       headers: { 'Authorization': 'Bearer ${token}' }
+                   });
+                   const data = await response.json();
+                   return { temperatura: data.temp, humedad: data.hum, timestamp: new Date(data.time) };
+                   ====================================================
+                */
+            } catch (error) {
+                console.error('[API Error]', error);
+                return { temperatura: 22.0, humedad: 50.0, timestamp: new Date() };
+            }
+        }
+        
+        // Refresh principal
+        async function refreshDashboard() {
+            const btn = document.getElementById('refreshBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '⏳ Actualizando...';
+            }
+            
+            try {
+                const datos = await obtenerDatosAmbientales();
+                actualizarDashboard(datos.temperatura, datos.humedad, datos.timestamp);
+            } catch (error) {
+                console.error('[Refresh Error]', error);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '🔄 Actualizar Datos';
+                }
+            }
+        }
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('[Enterprise IoT] Inicializando Dashboard Corporativo');
+            await refreshDashboard();
+            
+            if (intervaloActualizacion) clearInterval(intervaloActualizacion);
+            intervaloActualizacion = setInterval(refreshDashboard, 30000);
+            
+            const btn = document.getElementById('refreshBtn');
+            if (btn) btn.addEventListener('click', refreshDashboard);
+        });
+        
+        window.addEventListener('beforeunload', () => {
+            if (intervaloActualizacion) clearInterval(intervaloActualizacion);
+        });
+    </script>
+</body>
+</html>
